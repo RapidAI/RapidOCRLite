@@ -204,7 +204,7 @@ from rapidocr import RapidOCR
 
 ```bash
 pip install numpy Pillow PyYAML requests tqdm   # or your distro's python3-* packages
-pip install https://github.com/RapidAI/RapidOCRLite/releases/download/v5.0.0a16/rapidocrlite-5.0.0a16-cp312-cp312-manylinux_2_38_loongarch64.whl
+pip install https://github.com/RapidAI/RapidOCRLite/releases/download/v5.0.0a17/rapidocrlite-5.0.0a17-cp312-cp312-manylinux_2_38_loongarch64.whl
 ```
 
 From a checkout of this branch (CMake ≥ 3.20, a C++20 compiler, and the Python dependencies in `pyproject.toml`):
@@ -264,7 +264,7 @@ pip install --pre rapidocrlite
 rapidocr skill install     # ~/.agents/skills (Codex, Cursor, Gemini CLI, Copilot, ...) + ~/.claude/skills if Claude Code is installed
 ```
 
-`--agent claude-code` (repeatable; `rapidocr skill agents` lists the names) installs for chosen agents only, `--project [DIR]` installs into `DIR/.agents/skills` (and `DIR/.claude/skills` when `DIR/.claude` exists), `--target DIR` into any skills folder. `rapidocr skill uninstall` removes the copies; `python -m rapidocr.skill` is the same command. Run `install` again after upgrading. The `skill` command ships in the first release after 5.0.0a16.
+`--agent claude-code` (repeatable; `rapidocr skill agents` lists the names) installs for chosen agents only, `--project [DIR]` installs into `DIR/.agents/skills` (and `DIR/.claude/skills` when `DIR/.claude` exists), `--target DIR` into any skills folder. `rapidocr skill uninstall` removes the copies; `python -m rapidocr.skill` is the same command. Run `install` again after upgrading. The `skill` command ships in 5.0.0a17.
 
 Without the `skill` command, fetch the two files directly (the script still needs `pip install --pre rapidocrlite`):
 

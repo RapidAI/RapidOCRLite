@@ -601,7 +601,7 @@ from rapidocr import RapidOCR
 
 ```bash
 pip install numpy Pillow PyYAML requests tqdm   # 或用发行版的 python3-* 包
-pip install https://github.com/RapidAI/RapidOCRLite/releases/download/v5.0.0a16/rapidocrlite-5.0.0a16-cp312-cp312-manylinux_2_38_loongarch64.whl
+pip install https://github.com/RapidAI/RapidOCRLite/releases/download/v5.0.0a17/rapidocrlite-5.0.0a17-cp312-cp312-manylinux_2_38_loongarch64.whl
 ```
 
 在本分支的检出目录安装（需要 CMake ≥ 3.20、C++20 编译器，以及 `pyproject.toml` 里的 Python 依赖）：
@@ -661,7 +661,7 @@ pip install --pre rapidocrlite
 rapidocr skill install     # 安装到 ~/.agents/skills（Codex、Cursor、Gemini CLI、Copilot 等），检测到 Claude Code 时同时装到 ~/.claude/skills
 ```
 
-`--agent claude-code`（可重复；`rapidocr skill agents` 列出可用名称）只装到指定 agent；`--project [DIR]` 装到 `DIR/.agents/skills`（`DIR/.claude` 存在时也装到 `DIR/.claude/skills`）；`--target DIR` 装到任意 skills 目录。`rapidocr skill uninstall` 删除已安装的副本；`python -m rapidocr.skill` 与之等价。升级 rapidocrlite 后重新执行一次 `install`。`skill` 命令从 5.0.0a16 之后的第一个版本开始提供。
+`--agent claude-code`（可重复；`rapidocr skill agents` 列出可用名称）只装到指定 agent；`--project [DIR]` 装到 `DIR/.agents/skills`（`DIR/.claude` 存在时也装到 `DIR/.claude/skills`）；`--target DIR` 装到任意 skills 目录。`rapidocr skill uninstall` 删除已安装的副本；`python -m rapidocr.skill` 与之等价。升级 rapidocrlite 后重新执行一次 `install`。`skill` 命令从 5.0.0a17 起提供。
 
 不用 `skill` 命令时，可以直接获取这两个文件（脚本运行仍需 `pip install --pre rapidocrlite`）：
 
