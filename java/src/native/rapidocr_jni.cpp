@@ -384,15 +384,20 @@ Java_ai_rapidocr_lite_RapidOcr_nativeDestroy(JNIEnv*, jclass, jlong handle) {
 // recognition
 // ---------------------------------------------------------------------------
 
-extern "C" JNIEXPORT jobjectArray JNICALL
-Java_ai_rapidocr_lite_RapidOcr_nativeRecognize(JNIEnv* env, jclass, jlong handle,
-                                               jbyteArray rgb, jint width,
-                                               jint height) {
+static jobjectArray RecognizeImpl(
+    JNIEnv* env,
+    jlong handle,
+    jbyteArray rgb,
+    jint width,
+    jint height,
+    int tasks
+) {
   rpocr_ocr* ocr = (rpocr_ocr*)(intptr_t)handle;
   if (!ocr) {
     ThrowIllegal(env, "engine handle is null");
     return nullptr;
   }
+
   jbyte* px = env->GetByteArrayElements(rgb, nullptr);
   if (!px) {
     return nullptr;
@@ -408,14 +413,86 @@ Java_ai_rapidocr_lite_RapidOcr_nativeRecognize(JNIEnv* env, jclass, jlong handle
   result.count = 0;
 
   jobjectArray arr = nullptr;
-  if (rpocr_recognize(ocr, &image, &result) == RPOCR_OK) {
-    arr = ResultToArray(env, result);
+
+  // A zero task mask preserves the original engine behavior.
+  const int status = tasks == 0
+      ? rpocr_recognize(ocr, &image, &result)
+      : rpocr_run_ex(ocr, &image, tasks, &result);
+
+  if (status == RPOCR_OK) {
+      arr = ResultToArray(env, result);
   } else {
-    ThrowIllegal(env, rpocr_last_error());
+      ThrowIllegal(env, rpocr_last_error());
   }
+
   rpocr_result_free(&result);
   env->ReleaseByteArrayElements(rgb, px, JNI_ABORT);
   return arr;
+}
+
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_ai_rapidocr_lite_RapidOcr_nativeRecognize(
+    JNIEnv* env,
+    jclass,
+    jlong handle,
+    jbyteArray rgb,
+    jint width,
+    jint height
+) {
+    return RecognizeImpl(
+        env,
+        handle,
+        rgb,
+        width,
+        height,
+        0
+    );
+}
+
+
+extern "C" JNIEXPORT jobjectArray JNICALL
+Java_ai_rapidocr_lite_RapidOcr_nativeRecognizeEx(
+    JNIEnv* env,
+    jclass,
+    jlong handle,
+    jbyteArray rgb,
+    jint width,
+    jint height,
+    jboolean useDet,
+    jboolean useCls,
+    jboolean useRec
+) {
+    int tasks = 0;
+
+    if (useDet == JNI_TRUE) {
+        tasks |= RPOCR_TASK_DET;
+    }
+
+    if (useCls == JNI_TRUE) {
+        tasks |= RPOCR_TASK_CLS;
+    }
+
+    if (useRec == JNI_TRUE) {
+        tasks |= RPOCR_TASK_REC;
+    }
+
+    if (tasks == 0) {
+        ThrowIllegal(
+            env,
+            "At least one OCR task must be enabled"
+        );
+        return nullptr;
+    }
+
+    return RecognizeImpl(
+        env,
+        handle,
+        rgb,
+        width,
+        height,
+        tasks
+    );
 }
 
 extern "C" JNIEXPORT jobjectArray JNICALL
