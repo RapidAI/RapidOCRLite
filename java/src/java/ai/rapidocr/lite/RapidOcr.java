@@ -102,6 +102,43 @@ public final class RapidOcr implements AutoCloseable {
         return lines == null ? Collections.<TextLine>emptyList() : Arrays.asList(lines);
     }
 
+    /**
+     * Recognize an image using explicitly selected OCR stages.
+     * Thread-safe per engine handle.
+     */
+    public synchronized List<TextLine> recognize(
+            BufferedImage image,
+            OcrRunOptions options) {
+
+        ensureOpen();
+
+        Objects.requireNonNull(image, "image");
+        Objects.requireNonNull(options, "options");
+
+        int w = image.getWidth();
+        int h = image.getHeight();
+
+        if (w <= 0 || h <= 0) {
+            return Collections.emptyList();
+        }
+
+        byte[] rgb = toPackedRgb(image);
+
+        TextLine[] lines = nativeRecognizeEx(
+                handle,
+                rgb,
+                w,
+                h,
+                options.isUseDet(),
+                options.isUseCls(),
+                options.isUseRec()
+        );
+
+        return lines == null
+                ? Collections.emptyList()
+                : Arrays.asList(lines);
+    }
+
     /** Recognize an image file (JPEG/PNG/BMP/... via ImageIO). */
     public List<TextLine> recognize(Path imageFile) throws IOException {
         BufferedImage img = ImageIO.read(imageFile.toFile());
@@ -109,6 +146,24 @@ public final class RapidOcr implements AutoCloseable {
             throw new IOException("unsupported or corrupt image: " + imageFile);
         }
         return recognize(img);
+    }
+
+    /**
+     * Recognize an image file using explicitly selected OCR stages.
+     */
+    public List<TextLine> recognize(
+            Path imageFile,
+            OcrRunOptions options) throws IOException {
+
+        BufferedImage img = ImageIO.read(imageFile.toFile());
+
+        if (img == null) {
+            throw new IOException(
+                    "unsupported or corrupt image: " + imageFile
+            );
+        }
+
+        return recognize(img, options);
     }
 
     /**
@@ -122,6 +177,26 @@ public final class RapidOcr implements AutoCloseable {
                 throw new IOException("unsupported or corrupt image: " + url);
             }
             return recognize(img);
+        }
+    }
+
+    /**
+     * Recognize an image from a URL using explicitly selected OCR stages.
+     */
+    public List<TextLine> recognize(
+            URL url,
+            OcrRunOptions options) throws IOException {
+
+        try (InputStream in = url.openStream()) {
+            BufferedImage img = ImageIO.read(in);
+
+            if (img == null) {
+                throw new IOException(
+                        "unsupported or corrupt image: " + url
+                );
+            }
+
+            return recognize(img, options);
         }
     }
 
@@ -269,6 +344,8 @@ public final class RapidOcr implements AutoCloseable {
 
     private static native TextLine[] nativeRecognize(long handle, byte[] rgb,
                                                      int width, int height);
+
+    private static native TextLine[] nativeRecognizeEx(long handle, byte[] rgb, int width, int height, boolean useDet, boolean useCls, boolean useRec);
 
     private static native TextLine[] nativeRecognizePpm(long handle, String path);
 
