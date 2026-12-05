@@ -219,14 +219,22 @@ class LoadImage:
 
 
 def _two_channel_to_rgb(img: np.ndarray) -> np.ndarray:
-    """Gray+alpha composite used by 3.x ``cvt_two_to_three`` (channels are equal)."""
+    """Gray+alpha composite used by 3.x ``cvt_two_to_three`` (channels are equal).
 
-    gray = img[..., 0]
-    alpha = img[..., 1]
-    kept = np.where(alpha[..., None] > 0, np.stack([gray, gray, gray], axis=-1), 0)
-    not_a = np.bitwise_not(alpha.astype(np.uint8))
-    background = np.stack([not_a, not_a, not_a], axis=-1)
-    return np.clip(kept.astype(np.int16) + background.astype(np.int16), 0, 255).astype(np.uint8)
+    Partial alpha is weighted against a white background (main #782). Treating
+    any nonzero alpha as fully opaque washed out antialiased edges.
+    """
+
+    if img.dtype != np.uint8:
+        raise LoadImageError("Expected an 8-bit grayscale image with alpha")
+    gray = img[..., 0].astype(np.int32)
+    alpha = img[..., 1].astype(np.int32)
+    # Match 3.x: cv2.multiply(gray, alpha, scale=1/255) then add (255 - alpha).
+    # Rounding here is required; truncating the float product mismatches
+    # Pillow's white-background composite for many partial-alpha values.
+    foreground = (gray * alpha + 127) // 255
+    blended = np.clip(foreground + (255 - alpha), 0, 255).astype(np.uint8)
+    return np.stack([blended, blended, blended], axis=-1)
 
 
 def _rgba_to_rgb(img: np.ndarray) -> np.ndarray:
