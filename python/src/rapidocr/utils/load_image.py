@@ -176,6 +176,8 @@ class LoadImage:
 
         if img.dtype == np.bool_ or str(img.dtype) == "bool":
             img = img.astype(np.uint8) * 255
+        if img.dtype.kind == "u" and img.dtype.itemsize == 2:
+            img = self._uint16_to_uint8(img)
         if img.ndim == 2:
             plane = img
             rgb = np.stack([plane, plane, plane], axis=-1)
@@ -195,6 +197,17 @@ class LoadImage:
             raise LoadImageError(f"The channel({channels}) of the img is not in [1, 2, 3, 4]")
         rgb = img[:, :, ::-1] if from_array else img
         return np.ascontiguousarray(self._as_uint8(rgb))
+
+    @staticmethod
+    def _uint16_to_uint8(img: np.ndarray) -> np.ndarray:
+        """16-bit images (PIL mode I;16, cv2.IMREAD_UNCHANGED) can hold values
+        up to 65535, but the models expect 0-255. Scale by the image maximum,
+        so 12-bit data in a 16-bit container keeps its contrast (main #777)."""
+        max_val = int(img.max()) if img.size else 0
+        if max_val <= 255:
+            return img.astype(np.uint8)
+        img = img.astype(np.uint32) * 255 + max_val // 2
+        return (img // max_val).astype(np.uint8)
 
     @staticmethod
     def _as_uint8(img: np.ndarray) -> np.ndarray:
