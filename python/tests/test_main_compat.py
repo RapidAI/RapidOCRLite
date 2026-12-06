@@ -80,6 +80,7 @@ def test_construct_default_matches_main_public_keys():
     assert cfg.Rec.task_type == TaskType.REC
     assert cfg.Rec.rec_batch_num == 6
     assert cfg.EngineConfig.onnxruntime.use_cuda is False
+    assert cfg.EngineConfig.openvino.inference_precision_hint is None
     assert cfg.EngineConfig.mnn == {}
     assert cfg.EngineConfig.ppocr_cpp.use_vulkan is False
     assert cfg.EngineConfig.ppocr_cpp.backend == "cpu"
@@ -120,6 +121,8 @@ def test_nested_engine_config_is_stored():
     ParseParams.update_batch(cfg, {"EngineConfig.ppocr_cpp.use_vulkan": True, "EngineConfig.ppocr_cpp.device_index": 0})
     assert cfg.EngineConfig.ppocr_cpp.use_vulkan is True
     assert cfg.EngineConfig.ppocr_cpp.device_index == 0
+    ParseParams.update_batch(cfg, {"EngineConfig.openvino.inference_precision_hint": "f32"})
+    assert cfg.EngineConfig.openvino.inference_precision_hint == "f32"
 
 
 def test_demo_shape_vis_class_is_exported():
