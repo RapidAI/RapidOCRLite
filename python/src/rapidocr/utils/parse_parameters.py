@@ -11,7 +11,7 @@ from typing import Any, Mapping, Optional
 
 import yaml
 
-from ..typings import EngineType, LangCls, LangDet, LangRec, ModelType, OCRVersion, TaskType
+from ..typings import EngineType, InferencePrecisionHint, LangCls, LangDet, LangRec, ModelType, OCRVersion, TaskType
 
 _PACKAGE_CONFIG = Path(__file__).resolve().parent.parent / "config.yaml"
 
@@ -82,6 +82,10 @@ class ParseParams:
             raise ValueError("config root must be a mapping")
         node = ConfigNode(loaded)
         _coerce_tree(node)
+        ov = node.EngineConfig.openvino
+        ov.inference_precision_hint = ParseParams._precision_hint(
+            ov.get("inference_precision_hint", None)
+        )
         return node
 
     @staticmethod
@@ -102,9 +106,18 @@ class ParseParams:
                     raise ValueError(f"{key} is not a valid key.")
                 node = child
             leaf = parts[-1]
-            if hasattr(value, "value") and not isinstance(value, (str, bytes)):
+            if leaf == "inference_precision_hint":
+                stored = ParseParams._precision_hint(value)
+            elif hasattr(value, "value") and not isinstance(value, (str, bytes)):
                 stored = value
             else:
                 stored = _coerce(section, leaf, value)
             node[leaf] = stored
         return cfg
+
+    @staticmethod
+    def _precision_hint(value):
+        if value is None or isinstance(value, InferencePrecisionHint):
+            return value
+
+        return InferencePrecisionHint(str(value).lower())

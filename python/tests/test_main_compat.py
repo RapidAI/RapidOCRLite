@@ -29,7 +29,7 @@ from rapidocr import (
     RapidOCRError,
     VisRes,
 )
-from rapidocr.typings import TaskType
+from rapidocr.typings import InferencePrecisionHint, TaskType
 from rapidocr.utils.load_image import LoadImage, MemoryImage
 from rapidocr.utils.parse_parameters import ParseParams
 
@@ -80,7 +80,8 @@ def test_construct_default_matches_main_public_keys():
     assert cfg.Rec.task_type == TaskType.REC
     assert cfg.Rec.rec_batch_num == 6
     assert cfg.EngineConfig.onnxruntime.use_cuda is False
-    assert cfg.EngineConfig.openvino.inference_precision_hint is None
+    assert cfg.EngineConfig.openvino.inference_precision_hint == InferencePrecisionHint.F32
+    assert cfg.EngineConfig.openvino.inference_precision_hint.value == "f32"
     assert cfg.EngineConfig.mnn == {}
     assert cfg.EngineConfig.ppocr_cpp.use_vulkan is False
     assert cfg.EngineConfig.ppocr_cpp.backend == "cpu"
@@ -122,7 +123,7 @@ def test_nested_engine_config_is_stored():
     assert cfg.EngineConfig.ppocr_cpp.use_vulkan is True
     assert cfg.EngineConfig.ppocr_cpp.device_index == 0
     ParseParams.update_batch(cfg, {"EngineConfig.openvino.inference_precision_hint": "f32"})
-    assert cfg.EngineConfig.openvino.inference_precision_hint == "f32"
+    assert cfg.EngineConfig.openvino.inference_precision_hint == InferencePrecisionHint.F32
 
 
 def test_demo_shape_vis_class_is_exported():

@@ -3,6 +3,7 @@
 from ..typings import (
     DeviceType,
     EngineType,
+    InferencePrecisionHint,
     LangCls,
     LangDet,
     LangRec,
@@ -14,6 +15,7 @@ from ..typings import (
 __all__ = [
     "DeviceType",
     "EngineType",
+    "InferencePrecisionHint",
     "LangCls",
     "LangDet",
     "LangRec",
