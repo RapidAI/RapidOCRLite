@@ -1,7 +1,6 @@
 package ai.rapidocr.lite;
 
 import java.awt.image.BufferedImage;
-import java.awt.image.DataBufferByte;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
@@ -288,19 +287,20 @@ public final class RapidOcr implements AutoCloseable {
     private static byte[] toPackedRgb(BufferedImage img) {
         final int w = img.getWidth();
         final int h = img.getHeight();
-        final byte[] out = new byte[w * h * 3];
         final boolean hasAlpha = img.getColorModel().hasAlpha();
 
         if (img.getType() == BufferedImage.TYPE_3BYTE_BGR) {
-            byte[] px = ((DataBufferByte) img.getRaster().getDataBuffer()).getData();
-            for (int src = 0, dst = 0; dst < out.length; src += 3, dst += 3) {
-                out[dst] = px[src + 2];     // B -> R
-                out[dst + 1] = px[src + 1]; // G
-                out[dst + 2] = px[src];     // R -> B
-            }
-            return out;
+            // Raster-aware packed RGB: getSubimage() shares the parent
+            // DataBufferByte, so a raw buffer walk from index 0 misses
+            // minX/minY, band offsets and scanline stride (#3).
+            // TYPE_3BYTE_BGR is not inOrder in OpenJDK's
+            // ByteInterleavedRaster, so getDataElements() already returns
+            // logical RGB and no BGR swap is required. Ordinary full-frame
+            // images stay byte-identical to the previous swap loop.
+            return (byte[]) img.getRaster().getDataElements(0, 0, w, h, null);
         }
 
+        final byte[] out = new byte[w * h * 3];
         int i = 0;
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
