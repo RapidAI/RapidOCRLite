@@ -9,7 +9,7 @@ from typing import Any, Optional, Union
 from urllib.request import urlopen
 
 import numpy as np
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageOps
 
 
 class LoadImageError(Exception):
@@ -83,24 +83,28 @@ class LoadImage:
             if text.startswith("http://") or text.startswith("https://"):
                 with urlopen(text, timeout=60) as response:
                     data = response.read()
-                return self._decode_bytes(data)
+                return self._decode_bytes(
+                    data, f"cannot decode image file {img}"
+                )
             path = Path(text)
             if not path.exists():
                 raise LoadImageError(f"{path} does not exist.")
-            return self._decode_bytes(path.read_bytes())
+            return self._decode_bytes(
+                path.read_bytes(), f"cannot decode image file {img}"
+            )
         if isinstance(img, (bytes, bytearray)):
-            return self._decode_bytes(bytes(img))
+            return self._decode_bytes(
+                bytes(img), "cannot decode image from bytes"
+            )
         if isinstance(img, np.ndarray):
             return img
         if isinstance(img, Image.Image):
-            return self._pil_to_ndarray(img)
-        if isinstance(img, MemoryImage):
             try:
-                return self._load_memory(img)
-            except LoadImageError:
-                raise
+                return self._pil_to_ndarray(img)
             except Exception as exc:
-                raise LoadImageError("MemoryImage loading failed.") from exc
+                raise LoadImageError(f"cannot decode image from PIL.Image: {exc}") from exc
+        if isinstance(img, MemoryImage):
+            return self._load_memory(img)
         if isinstance(img, RawMemoryImage):
             try:
                 return self.load_raw_memory_image(img)
@@ -153,15 +157,17 @@ class LoadImage:
     def _pil_to_ndarray(image: Image.Image) -> np.ndarray:
         """Decode a PIL image to an array. P and CMYK must be converted first
         (main #773): their raw arrays hold palette indices or ink values, not
-        the colours later steps expect. P goes to RGBA so palette transparency
-        is kept for the existing alpha handling; CMYK goes to RGB.
+        the colours later steps expect. P goes to RGBA when the image has
+        palette transparency (main 0199c5dc); otherwise it goes to RGB. CMYK
+        goes to RGB.
         """
 
         image = ImageOps.exif_transpose(image) or image
         if image.mode == "1":
             image = image.convert("L")
         elif image.mode == "P":
-            image = image.convert("RGBA")
+            # main 0199c5dc: opaque palettes skip the alpha composite.
+            image = image.convert("RGBA" if "transparency" in image.info else "RGB")
         elif image.mode == "CMYK":
             image = image.convert("RGB")
         return np.asarray(image)
@@ -227,20 +233,21 @@ class LoadImage:
             return np.ascontiguousarray(img)
         return np.ascontiguousarray(np.clip(img, 0, 255).astype(np.uint8))
 
-    def _decode_bytes(self, data: bytes) -> np.ndarray:
+    def _decode_bytes(
+        self, data: bytes, label: str = "cannot identify image file"
+    ) -> np.ndarray:
         try:
             return self._pil_to_ndarray(Image.open(BytesIO(data)))
-        except UnidentifiedImageError as exc:
-            raise LoadImageError("cannot identify image file") from exc
+        except Exception as exc:
+            raise LoadImageError(f"{label}: {exc}") from exc
 
     def _load_memory(self, img: MemoryImage) -> np.ndarray:
         if img.address <= 0 or img.length <= 0:
-            raise LoadImageError("MemoryImage loading failed.")
+            raise LoadImageError(
+                "MemoryImage loading failed: invalid memory address or length"
+            )
         encoded = ctypes.string_at(img.address, img.length)
-        try:
-            return self._decode_bytes(encoded)
-        except LoadImageError as exc:
-            raise LoadImageError("MemoryImage loading failed.") from exc
+        return self._decode_bytes(encoded, "MemoryImage loading failed")
 
 
 def _two_channel_to_rgb(img: np.ndarray) -> np.ndarray:
@@ -262,18 +269,51 @@ def _two_channel_to_rgb(img: np.ndarray) -> np.ndarray:
     return np.stack([blended, blended, blended], axis=-1)
 
 
-def _rgba_to_rgb(img: np.ndarray) -> np.ndarray:
-    """Contrast background from 3.x, returned as RGB for the native engine."""
+def _normalize_bg_color(bg_color: tuple[int, int, int]) -> tuple[int, int, int]:
+    try:
+        normalized = tuple(int(c) for c in bg_color)
+    except (TypeError, ValueError) as exc:
+        raise LoadImageError("bg_color must be a 3-tuple of ints") from exc
+    if len(normalized) != 3 or any(not 0 <= c <= 255 for c in normalized):
+        raise LoadImageError("bg_color must be a 3-tuple of ints in 0..255")
+    return normalized
 
-    rgb = img[:, :, :3].astype(np.uint8)
+
+def _pick_rgba_background(
+    rgb: np.ndarray, alpha: np.ndarray
+) -> tuple[int, int, int]:
+    """Pick a contrasting background from the most opaque pixels (main 524954e).
+
+    Low-alpha halos must not decide the background: a bright, faint halo
+    would otherwise flip the whole image to black and erase dark text.
+    Fully transparent images keep a white background.
+    """
+
+    max_alpha = int(alpha.max()) if alpha.size else 0
+    if max_alpha == 0:
+        return (255, 255, 255)
+    pixels = rgb[alpha == max_alpha]
+    luminance = 0.299 * pixels[:, 0] + 0.587 * pixels[:, 1] + 0.114 * pixels[:, 2]
+    return (255, 255, 255) if float(luminance.mean()) < 128 else (0, 0, 0)
+
+
+def _rgba_to_rgb(
+    img: np.ndarray, bg_color: Optional[tuple[int, int, int]] = None
+) -> np.ndarray:
+    """Contrast background from 3.x, returned as RGB for the native engine.
+
+    The default background is taken from the most opaque pixels (main 524954e),
+    not from every nonzero-alpha pixel.
+    """
+
+    if img.dtype != np.uint8:
+        raise LoadImageError("Expected an 8-bit RGBA image")
+    rgb = img[:, :, :3]
     alpha = img[:, :, 3]
-    mask = alpha > 0
-    opaque = rgb[mask]
-    if opaque.size == 0:
-        bg = np.array([255, 255, 255], dtype=np.float32)
-    else:
-        luminance = 0.299 * opaque[:, 0] + 0.587 * opaque[:, 1] + 0.114 * opaque[:, 2]
-        bg = np.array([255, 255, 255] if float(np.mean(luminance)) < 128 else [0, 0, 0], dtype=np.float32)
+    chosen = _normalize_bg_color(
+        _pick_rgba_background(rgb, alpha) if bg_color is None else bg_color
+    )
+    bg = np.array(chosen, dtype=np.float32)
     alpha_norm = alpha.astype(np.float32) / 255.0
     blended = rgb.astype(np.float32) * alpha_norm[..., None] + bg * (1.0 - alpha_norm[..., None])
     return np.clip(blended, 0, 255).astype(np.uint8)

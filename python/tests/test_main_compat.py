@@ -254,6 +254,31 @@ def test_memory_image_invalid():
         loader(MemoryImage(ctypes.addressof(buffer), len(encoded)))
 
 
+@pytest.mark.parametrize(
+    "input_kind,error",
+    [
+        ("path", "cannot decode image file"),
+        ("bytes", "cannot decode image from bytes"),
+        ("memory", "MemoryImage loading failed"),
+    ],
+)
+def test_invalid_image_raises_load_image_error(input_kind, error, tmp_path):
+    # main c0b6f743. Distinct decode-error prefixes for path, bytes, MemoryImage.
+    encoded = b"not an image"
+
+    if input_kind == "path":
+        img = tmp_path / "bad.png"
+        img.write_bytes(encoded)
+    elif input_kind == "bytes":
+        img = encoded
+    else:
+        buffer = ctypes.create_string_buffer(encoded)
+        img = MemoryImage(ctypes.addressof(buffer), len(encoded))
+
+    with pytest.raises(LoadImageError, match=error):
+        LoadImage()(img)
+
+
 def test_empty_and_bad_input_match_main_shape():
     engine = RapidOCR(params=_local_or_placeholder_params())
     with pytest.raises(LoadImageError):
