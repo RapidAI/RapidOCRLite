@@ -133,7 +133,7 @@ the Actions “Run workflow” button. Only a `v5*` tag push publishes: wheels a
 sdist go to PyPI, and wheels, sdist, SDK archives and the Java jar go to the
 GitHub Release of that tag. Pushes to `main` and PRs only build and test.
 
-LoongArch64 wheels (`manylinux_2_38_loongarch64`, CPython 3.9–3.13, glibc ≥ 2.38)
+LoongArch64 wheels (`manylinux_2_38_loongarch64`, CPython 3.9–3.14, glibc ≥ 2.38)
 are attached to the GitHub Release only: PyPI does not accept loongarch64
 platform tags. They are verified under QEMU user-mode emulation only (no
 real-hardware testing, no performance numbers). Install from the release URL,

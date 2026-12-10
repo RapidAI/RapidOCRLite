@@ -29,6 +29,16 @@ aarch64 build runs under QEMU on `ubuntu-latest`. After `auditwheel repair`,
 the workflow rejects a wheel whose filename and `auditwheel show` output are
 not `manylinux2014` or `manylinux_2_17`.
 
+**CPython 3.14 (#4).** cibuildwheel v2.23.3 predates CPython 3.14, so the
+cp314 wheels are not built by cibuildwheel. After each wheel job (Linux
+x86_64/aarch64, macOS arm64/x86_64, Windows x64/x86) a step copies the cp313
+wheel and rewrites only the python/abi tag to cp314 with
+`tools/retag_wheel.py`, which keeps the platform-tag order and updates the
+`WHEEL` metadata and `RECORD`. This is valid because the Python package is
+pure Python over a ctypes-loaded native library (no CPython extension), so
+the payload is the same for every CPython. Each wheel job then expects 6
+wheels (cp39–cp314). The loongarch64 script lists cp314 in `PYTAGS`.
+
 macOS wheels are CPython 3.9–3.13 `macosx_14_0_arm64` builds from the
 `wheels-macos-arm64` job on `macos-14`, with the Metal backend compiled in
 (glslang and spirv-cross are build-time tools only). The install test runs
@@ -95,7 +105,7 @@ loongarch64 platform tag (`manylinux_*`, `musllinux_*` and `linux_*`), so the
 `cmake/toolchains/loongarch64-linux-gnu.cmake` (GCC 14, libstdc++/libgcc
 linked statically), runs `auditwheel repair` (the result must be
 `manylinux_2_38_loongarch64`; the glibc 2.38 floor comes from the
-`__isoc23_*` symbols), and retags it for cp39–cp313 with an identical payload.
+`__isoc23_*` symbols), and retags it for cp39–cp314 with an identical payload.
 `tools/test_loongarch64_wheels.sh` then runs in a Debian loong64 container
 under QEMU (binfmt): it install-checks the cp313 wheel with `python3.13`, and
 runs the OCR checks on a retag of the same payload for Debian's default

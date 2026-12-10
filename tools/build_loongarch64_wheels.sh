@@ -6,7 +6,7 @@
 # attached to the GitHub release only and never enter the PyPI dist dir.
 #
 # The native library is ctypes-loaded and the package has no CPython
-# extension, so one cross build is retagged for every CPython (cp39..cp313),
+# extension, so one cross build is retagged for every CPython (cp39..cp314),
 # exactly like the manylinux2014 wheels. The wheel library links libstdc++ /
 # libgcc statically; the remaining glibc symbols (GLIBC_2.38 __isoc23_*)
 # make auditwheel pick manylinux_2_38_loongarch64, which is checked here.
@@ -23,7 +23,7 @@ OUT=$(mkdir -p "${1:-wheelhouse-loongarch64}" && cd "${1:-wheelhouse-loongarch64
 TESTDIR=${2:-}
 TEST_PY=${LA_TEST_PYTAG:-cp314}
 PLAT=manylinux_2_38_loongarch64
-PYTAGS=(cp39 cp310 cp311 cp312 cp313)
+PYTAGS=(cp39 cp310 cp311 cp312 cp313 cp314)
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

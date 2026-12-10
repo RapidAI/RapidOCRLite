@@ -754,6 +754,30 @@ jobs:
       - name: Check manylinux2014 / manylinux_2_17 tags
         run: bash .github/check_manylinux_tag.sh wheelhouse
 
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Test the CPython 3.14 wheel on Python 3.14 (#4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python --version
+          python -c "import sys; assert sys.version_info[:2] == (3, 14), sys.version"
+          python -m venv /tmp/venv-cp314
+          /tmp/venv-cp314/bin/python -m pip install -q wheelhouse/*-cp314-cp314-*.whl pytest
+          PATH=/tmp/venv-cp314/bin:$PATH bash python/tests/ci_wheel_check.sh
+
       - uses: actions/upload-artifact@v4
         with:
           name: rapidocrlite-wheels-x86_64
@@ -794,6 +818,16 @@ jobs:
 
       - name: Check manylinux2014 / manylinux_2_17 tags
         run: bash .github/check_manylinux_tag.sh wheelhouse
+
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -840,6 +874,16 @@ jobs:
       - name: Check manylinux2014 / manylinux_2_17 tags
         run: bash .github/check_manylinux_tag.sh wheelhouse
 
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
+
       - uses: actions/upload-artifact@v4
         with:
           name: rapidocrlite-wheels-aarch64
@@ -885,7 +929,7 @@ jobs:
       - name: Download tiny models when the cache is empty
         run: python python/tests/fetch_ci_models.py
 
-      - name: Cross-build manylinux_2_38_loongarch64 wheels (cp39-cp313)
+      - name: Cross-build manylinux_2_38_loongarch64 wheels (cp39-cp314)
         run: bash tools/build_loongarch64_wheels.sh wheelhouse-loongarch64 wheelhouse-loongarch64-test
 
       - uses: docker/setup-qemu-action@v3
@@ -941,11 +985,21 @@ jobs:
           CIBW_SKIP: "pp* *-macosx_x86_64 *-macosx_universal2"
           MACOSX_DEPLOYMENT_TARGET: "14.0"
 
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
+
       - name: Check macOS 14 arm64 tags
         run: |
           ls wheelhouse
           n=$(ls wheelhouse/*.whl | wc -l)
-          test "$n" -eq 5
+          test "$n" -eq 6
           for w in wheelhouse/*.whl; do
             case "$(basename "$w")" in
               *-macosx_14_0_arm64.whl) ;;
@@ -999,11 +1053,21 @@ jobs:
           MACOS_CHECK_MINOS: "11.0"
           MACOS_CHECK_METAL_OCR: "0"
 
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
+
       - name: Check macOS x86_64 tags
         run: |
           ls wheelhouse
           n=$(ls wheelhouse/*.whl | wc -l)
-          test "$n" -eq 5
+          test "$n" -eq 6
           for w in wheelhouse/*.whl; do
             case "$(basename "$w")" in
               *-macosx_*_x86_64.whl) ;;
@@ -1046,11 +1110,21 @@ jobs:
           CIBW_SKIP: "pp* *-win32 *-win_arm64"
           CIBW_BUILD_VERBOSITY: 1
 
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
+
       - name: Check Windows tags
         shell: bash
         run: |
           ls wheelhouse
-          test "$(ls wheelhouse/*-win_amd64.whl | wc -l)" -eq 5
+          test "$(ls wheelhouse/*-win_amd64.whl | wc -l)" -eq 6
 
       # GitHub's Windows runners are usually AVX2-only, so run the AVX-512
       # kernels under Intel SDE (Sapphire Rapids) against the reference texts.
@@ -1110,11 +1184,21 @@ jobs:
           CIBW_SKIP: "pp* *-win_amd64 *-win_arm64"
           CIBW_BUILD_VERBOSITY: 1
 
+      - name: Add CPython 3.14 wheels (retag of cp313, #4)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for w in wheelhouse/*-cp313-cp313-*.whl; do
+            python tools/retag_wheel.py "$w" cp313 cp314 wheelhouse
+          done
+          ls wheelhouse
+          test "$(ls wheelhouse/*-cp314-cp314-*.whl | wc -l)" -eq 1
+
       - name: Check Windows tags
         shell: bash
         run: |
           ls wheelhouse
-          test "$(ls wheelhouse/*-win32.whl | wc -l)" -eq 5
+          test "$(ls wheelhouse/*-win32.whl | wc -l)" -eq 6
 
       - uses: actions/upload-artifact@v4
         with:
@@ -1268,7 +1352,7 @@ jobs:
           set -euo pipefail
           v="${TAG#v}"
           ls -la la-wheels
-          test "$(ls la-wheels/rapidocrlite-$v-cp3*-manylinux_2_38_loongarch64.whl | wc -l)" -eq 5
+          test "$(ls la-wheels/rapidocrlite-$v-cp3*-manylinux_2_38_loongarch64.whl | wc -l)" -eq 6
           gh release upload "$TAG" la-wheels/*.whl --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Refresh SHA256SUMS

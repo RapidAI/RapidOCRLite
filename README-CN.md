@@ -198,7 +198,7 @@
 
 ```text
 1. RapidoCRLite 部署说明/ Deployment Notes v5.0
-2. 1. 安装:执行 pip install rapidocrlite即可，无需ONNX Runtime、OpenCV或PaddlePaddle；Python 3.9-3.13 均受支持。
+2. 1. 安装:执行 pip install rapidocrlite即可，无需ONNX Runtime、OpenCV或PaddlePaddle；Python 3.9-3.14 均受支持。
 3. 2. 线程：通过环境变量 PPOCR_BENCH_THREADS=4 设置推理线程数；在 Apple M4 上可设置 PPOCR_INDRA_METAL=2 启用Metal GP
 4. U。
 5. 3. 模型选择:Det.model_type 与 Rec.model_type设为"lite"即使用内置 lite 模型，权重许可证见 models/lite/LICENSE(OpenRAIL-
@@ -215,7 +215,7 @@
 
 ```text
 1. RapidOCRLite 部署说明/ Deployment Notes v5.0
-2. 1. 安装：执行 pip install rapidocrlite 即可，无需 ONNX Runtime、OpenCV 或 PaddlePaddle，Python 3.9-3.13 均受支持。
+2. 1. 安装：执行 pip install rapidocrlite 即可，无需 ONNX Runtime、OpenCV 或 PaddlePaddle，Python 3.9-3.14 均受支持。
 3. 2. 线程：通过环境变量 PPOCR_BENCH_THREADS=4 设置推理线程数；在 Apple M4 上可设置 PPOCR_INDRA_METAL=2 启用 Metal GP
 4. Ue
 5. 3. 模型选择：Det.model_type 与 Rec.model_type 设为 "lite” 即使用内置 lite 模型，权重许可证见 models/lite/LICENSE（OpenRAIL-
@@ -470,7 +470,7 @@ RapidOCR 是面向小模型、离线部署的开源 OCR。5.x 保留 3.x 应用�
 
 - C++ PP-OCRv6 检测与识别。库不链接 ONNX Runtime、Paddle Inference 或 OpenCV。
 - 同一个二进制在运行时分派到 AVX-512、AVX2+FMA 或 AArch64 NEON。`PPOCR_FORCE_ISA=scalar|avx2|avx512|neon` 只选择当前 CPU 合法的路径。只有 AVX2 的机器不会执行 AVX-512 目标文件。
-- LoongArch（loongarch64，Linux）：LSX（la64v1.0 基线）通过 `src/neon_lsx_shim.hpp` 复用 NEON 代码路径；仅当 `getauxval(AT_HWCAP)` 报告 LASX 时才进入 LASX GEMM（FMA、4 行分块）、深度卷积、GELU、CTC argmax、逐元素、融合 ExpandGeluProjectAdd，门控的融合 depthwise+pointwise 3x3/5x5，以及门控的融合 depthwise+ExpandGelu 3x3 内核（`PPOCR_FORCE_ISA=lasx|lsx|scalar`）。用 `cmake/toolchains/loongarch64-linux-gnu.cmake` 交叉编译，只在 QEMU 用户模式下验证（CI 任务 `loongarch64 qemu`：文本与 `expected_cpu_texts.json` 一致，原始分数与 x86 相差约 4e-5 以内；LASX 内核的运算顺序与 LSX 不同，分数与 LSX 可能相差约 1e-6，文本不变）。没有真机性能数据；CI 产出 C/C++ SDK 压缩包，以及只发布到 GitHub Release 的 `manylinux_2_38_loongarch64` CPython 3.9–3.13 wheel（PyPI 不接受 loongarch64 标签）；这些 wheel 在 QEMU（Debian loong64）中做安装和 OCR 测试，文本与 x86 参考结果一致。Java fat jar 也内置 `native/linux-loongarch64/`，同样只在 QEMU（Debian loong64 OpenJDK）中验证，OCR 文本与 x86_64 一致。
+- LoongArch（loongarch64，Linux）：LSX（la64v1.0 基线）通过 `src/neon_lsx_shim.hpp` 复用 NEON 代码路径；仅当 `getauxval(AT_HWCAP)` 报告 LASX 时才进入 LASX GEMM（FMA、4 行分块）、深度卷积、GELU、CTC argmax、逐元素、融合 ExpandGeluProjectAdd，门控的融合 depthwise+pointwise 3x3/5x5，以及门控的融合 depthwise+ExpandGelu 3x3 内核（`PPOCR_FORCE_ISA=lasx|lsx|scalar`）。用 `cmake/toolchains/loongarch64-linux-gnu.cmake` 交叉编译，只在 QEMU 用户模式下验证（CI 任务 `loongarch64 qemu`：文本与 `expected_cpu_texts.json` 一致，原始分数与 x86 相差约 4e-5 以内；LASX 内核的运算顺序与 LSX 不同，分数与 LSX 可能相差约 1e-6，文本不变）。没有真机性能数据；CI 产出 C/C++ SDK 压缩包，以及只发布到 GitHub Release 的 `manylinux_2_38_loongarch64` CPython 3.9–3.14 wheel（PyPI 不接受 loongarch64 标签）；这些 wheel 在 QEMU（Debian loong64）中做安装和 OCR 测试，文本与 x86 参考结果一致。Java fat jar 也内置 `native/linux-loongarch64/`，同样只在 QEMU（Debian loong64 OpenJDK）中验证，OCR 文本与 x86_64 一致。
 - 可选 Vulkan 计算。源码构建在存在 `third_party/Vulkan-Headers` 和 `glslangValidator` 时嵌入 SPIR-V（`PPOCR_ENABLE_VULKAN` 默认 `ON`）。加载器通过 `dlopen` / `LoadLibrary` 打开 `libvulkan.so.1` 或 `vulkan-1.dll`，因此 Vulkan 不是 `DT_NEEDED` 依赖。发布的 wheel 传入 `-DPPOCR_ENABLE_VULKAN=OFF`。
 - C ABI（`include/rapidocrlite/rapidocrlite.h`）、C++ API（`include/rapidocrlite/rapidocrlite.hpp`）和 Python 包 `rapidocr`。Python 用 ctypes 调用 C ABI。
 - Python 调用形式跟随 3.x：`RapidOCR(params={"Section.key": value})`，然后使用 `result.txts`、`result.scores`、`result.boxes`、`result.elapse`、`to_json()`、`to_markdown()` 和 `vis()`。
@@ -597,7 +597,7 @@ pip install --pre RapidOCRLite
 from rapidocr import RapidOCR
 ```
 
-**LoongArch64（Linux，glibc ≥ 2.38）。** PyPI 目前不接受任何 loongarch64 平台标签，所以 `manylinux_2_38_loongarch64` wheel（CPython 3.9–3.13）只附在 GitHub Release 上，不会上传 PyPI。这些 wheel 只在 QEMU 用户模式模拟器中验证过（没有真机测试，也没有性能数据）。从 Release 地址安装，文件名中的 Python 版本和标签按实际情况选择：
+**LoongArch64（Linux，glibc ≥ 2.38）。** PyPI 目前不接受任何 loongarch64 平台标签，所以 `manylinux_2_38_loongarch64` wheel（CPython 3.9–3.14）只附在 GitHub Release 上，不会上传 PyPI。这些 wheel 只在 QEMU 用户模式模拟器中验证过（没有真机测试，也没有性能数据）。从 Release 地址安装，文件名中的 Python 版本和标签按实际情况选择：
 
 ```bash
 pip install numpy Pillow PyYAML requests tqdm   # 或用发行版的 python3-* 包
