@@ -948,7 +948,7 @@ C++ 默认值在 `include/rapidocrlite/rapidocrlite.hpp` 的 `rpocr::Options` �
 
 <p align="left">
   <a href="https://github.com/RapidAI/RapidOCRLite/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=RapidAI/RapidOCR&max=400&columns=10" width="60%"/>
+    <img src="https://contrib.rocks/image?repo=RapidAI/RapidOCRLite&max=400&columns=10" width="60%"/>
   </a>
 </p>
 

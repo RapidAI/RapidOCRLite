@@ -551,7 +551,7 @@ Projects that depend on the `rapidocr` package include [Docling](https://github.
 
 <p align="left">
   <a href="https://github.com/RapidAI/RapidOCRLite/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=RapidAI/RapidOCR&max=400&columns=10" width="60%"/>
+    <img src="https://contrib.rocks/image?repo=RapidAI/RapidOCRLite&max=400&columns=10" width="60%"/>
   </a>
 </p>
 
