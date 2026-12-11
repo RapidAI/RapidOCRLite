@@ -980,3 +980,10 @@ RapidOCR 使用 Apache-2.0 许可。赞助说明在 [3.x 文档站](https://rapi
 RapidOCR 源代码版权归 RapidOCR 作者所有，采用 Apache License 2.0（[`pyproject.toml`](pyproject.toml) 与 [`python/pyproject.toml`](python/pyproject.toml) 中的 `license = "Apache-2.0"`）。许可文本见 [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0)。
 
 OCR 模型文件衍生自官方 PaddleOCR 模型。上游权重的版权归百度及/或相应的 PaddleOCR 权利人所有。这些上游模型以 Apache License 2.0 分发。RapidOCR 不主张对上游权重的所有权。
+
+### 🙏 感谢提交过 PR 的用户
+
+感谢每一位向 RapidOCRLite 提交过 Pull Request 的用户：
+
+- [@thomasdewaelheyns](https://github.com/thomasdewaelheyns)（[#2](https://github.com/RapidAI/RapidOCRLite/pull/2)）
+- [@KNnut](https://github.com/KNnut)（[#5](https://github.com/RapidAI/RapidOCRLite/pull/5)）

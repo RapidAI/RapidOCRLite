@@ -583,3 +583,10 @@ RapidOCR is an Apache-2.0 project. Sponsorship is described on the [3.x docs sit
 RapidOCR source code is copyright RapidOCR Authors and licensed under the Apache License, Version 2.0 (`license = "Apache-2.0"` in [`pyproject.toml`](pyproject.toml) and [`python/pyproject.toml`](python/pyproject.toml)). The license text is at [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 The OCR model files are derived from official PaddleOCR models. Copyright in the upstream weights is held by Baidu and/or the respective PaddleOCR rights holders. Those upstream models are distributed under the Apache License, Version 2.0. RapidOCR does not claim ownership of the upstream weights.
+
+### 🙏 Thanks to Pull Request Contributors
+
+Thank you to everyone who has submitted a pull request to RapidOCRLite:
+
+- [@thomasdewaelheyns](https://github.com/thomasdewaelheyns) ([#2](https://github.com/RapidAI/RapidOCRLite/pull/2))
+- [@KNnut](https://github.com/KNnut) ([#5](https://github.com/RapidAI/RapidOCRLite/pull/5))
