@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 #include <thread>
 
@@ -14,7 +15,6 @@
 #endif
 #if defined(__APPLE__) && defined(PPOCR_INDRA_ACCELERATE)
 #include <Accelerate/Accelerate.h>
-#include <cstdlib>
 #define INDRA_ACCEL 1
 #endif
 
