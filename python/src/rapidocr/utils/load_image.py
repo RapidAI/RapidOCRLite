@@ -6,9 +6,9 @@ import ctypes
 from io import BytesIO
 from pathlib import Path
 from typing import Any, Optional, Union
-from urllib.request import urlopen
 
 import numpy as np
+import requests
 from PIL import Image, ImageOps
 
 
@@ -81,11 +81,18 @@ class LoadImage:
         if isinstance(img, (str, Path)):
             text = str(img)
             if text.startswith("http://") or text.startswith("https://"):
-                with urlopen(text, timeout=60) as response:
-                    data = response.read()
-                return self._decode_bytes(
-                    data, f"cannot decode image file {img}"
-                )
+                label = f"cannot decode image file {img}"
+                try:
+                    with requests.get(text, stream=True, timeout=60) as response:
+                        response.raise_for_status()
+                        # Pillow reads the raw stream and skips requests' decoder.
+                        response.raw.decode_content = True
+                        data = response.raw.read()
+                except requests.RequestException as exc:
+                    raise LoadImageError(
+                        f"Failed to load image from URL {img}: {exc}"
+                    ) from exc
+                return self._decode_bytes(data, label)
             path = Path(text)
             if not path.exists():
                 raise LoadImageError(f"{path} does not exist.")
