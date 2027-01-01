@@ -1183,6 +1183,23 @@ jobs:
           CIBW_ARCHS: x86
           CIBW_SKIP: "pp* *-win_amd64 *-win_arm64"
           CIBW_BUILD_VERBOSITY: 1
+          # numpy 2.6+ publishes no win32 wheel. The version cap alone still
+          # lets pip fall back to an sdist when a selected release has no
+          # win32 wheel, so the test venv also refuses numpy source builds.
+          # cibuildwheel 2.23.3 only forwards CIBW_ENVIRONMENT_PASS into
+          # Linux containers, and a platform environment table replaces
+          # (does not merge with) the TOML one, so repeat the Windows build
+          # vars here. Do not point PIP_CONSTRAINT at ci-constraints.txt:
+          # that file also caps Pillow for manylinux2014, and Pillow 13 has
+          # win32 wheels. Do not key this on platform_machine == x86: a
+          # 32-bit interpreter under WOW64 reports AMD64.
+          CIBW_ENVIRONMENT_WINDOWS: >
+            CMAKE_ARGS='-DPPOCR_BUILD_EXAMPLES=OFF -DPPOCR_BUILD_TESTS=OFF -DPPOCR_BUILD_STATIC=OFF -DPPOCR_BUILD_SHARED=ON -DPPOCR_ENABLE_VULKAN=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded'
+            CMAKE_BUILD_PARALLEL_LEVEL=4
+            SKBUILD_BUILD_VERBOSE=true
+            PPOCR_CHECK_SCALAR=1
+            PIP_CONSTRAINT='${{ github.workspace }}/python/tests/ci-constraints-win32.txt'
+            PIP_ONLY_BINARY=numpy
 
       - name: Add CPython 3.14 wheels (retag of cp313, #4)
         shell: bash

@@ -1,0 +1,9 @@
+# Windows x86 (win32) cibuildwheel test installs only. numpy 2.6.0+
+# publishes no win32 wheel (cp312/cp313/cp314/cp315). The cap keeps those
+# releases out; the win32 job also sets PIP_ONLY_BINARY=numpy so a release
+# inside this range with no win32 wheel fails instead of building from
+# source. Every tag this job builds still has a win32 wheel below 2.6
+# (cp39: 2.0.2, cp310: 2.2.6, cp311: 2.4.6, cp312/cp313: 2.5.5). Do not
+# reuse python/tests/ci-constraints.txt: that file also caps Pillow for
+# manylinux2014, and Pillow 13 has win32 wheels.
+numpy>=1.21,<2.6
