@@ -7152,7 +7152,8 @@ void GemmCtcTop1(int* indices, float* probabilities, const float* left,
         if (p1 <= p0) {
           for (std::size_t i = 0; i < n; ++i) {
             args[at + i] = 0;
-            maxima[at + i] = -std::numeric_limits<float>::infinity();
+            // Not -infinity: -ffast-math treats it as poison (see SoftmaxRowsInplace).
+            maxima[at + i] = std::numeric_limits<float>::lowest();
             sums[at + i] = 0.F;
           }
           continue;
@@ -7185,7 +7186,8 @@ void GemmCtcTop1(int* indices, float* probabilities, const float* left,
     });
     int previous = -1;
     for (int step = 0; step < steps; ++step) {
-      float best_max = -std::numeric_limits<float>::infinity();
+      // Not -infinity: -ffast-math treats it as poison (see SoftmaxRowsInplace).
+      float best_max = std::numeric_limits<float>::lowest();
       int best = 0;
       for (int c = 0; c < kChunks; ++c) {
         const std::size_t i = std::size_t(c) * n + std::size_t(step);
